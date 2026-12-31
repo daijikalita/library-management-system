@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LIBRARY MANAGEMENT SYSTEM</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #F1F5F9;
+            color: #0F172A;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Top Header */
+        .topbar {
+            background: #312E81;
+            color: white;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        .topbar-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #38BDF8;
+            letter-spacing: 0.5px;
+        }
+
+        .search-box {
+            background: #4338CA;
+            padding: 6px 12px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-box input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: white;
+            font-size: 14px;
+            width: 240px;
+        }
+
+        .search-box input::placeholder {
+            color: #C7D2FE;
+        }
+
+        .admin-badge {
+            text-align: right;
+        }
+
+        .admin-badge .name {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .admin-badge .role {
+            font-size: 11px;
+            color: #C7D2FE;
+        }
+
+        /* Layout */
+        .container {
+            display: flex;
+            flex: 1;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 230px;
+            background: #1E1B4B;
+            color: white;
+            padding: 16px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: white;
+            text-align: left;
+            padding: 11px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .nav-btn.active {
+            background: #06B6D4;
+        }
+
+        .nav-btn:hover {
+            background: #312E81;
+        }
+
+        .footer-badge {
+            margin-top: auto;
+            background: #312E81;
+            padding: 12px;
+            border-radius: 6px;
+        }
+
+        .footer-badge .py {
+            color: #FACC15;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .footer-badge .status {
+            color: #4ADE80;
+            font-size: 11px;
+            margin-top: 2px;
+        }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            padding: 20px 24px;
+            overflow-y: auto;
+        }
+
+        .main h2 {
+            font-size: 22px;
+            margin-bottom: 14px;
+            color: #0F172A;
+        }
+
+        /* Stat Cards */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            padding: 16px;
+            border-radius: 8px;
+            color: white;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+
+        .card-blue {
+            background: #0EA5E9;
+        }
+
+        .card-green {
+            background: #10B981;
+        }
+
+        .card-amber {
+            background: #F59E0B;
+        }
+
+        .card-pink {
+            background: #EC4899;
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .card-val {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 4px 0;
+        }
+
+        .card-sub {
+            font-size: 11px;
+            opacity: 0.9;
+        }
+
+        /* Lower Grid */
+        .lower {
+            display: grid;
+            grid-template-columns: 1fr 270px;
+            gap: 16px;
+        }
+
+        .panel {
+            background: white;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .panel h3 {
+            font-size: 15px;
+            margin-bottom: 12px;
+            color: #1E293B;
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            background: #EEF2FF;
+            color: #312E81;
+            padding: 10px 8px;
+            text-align: left;
+        }
+
+        td {
+            padding: 9px 8px;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        tr {
+            cursor: pointer;
+        }
+
+        tr.selected {
+            background: #DBEAFE !important;
+        }
+
+        tr.available {
+            background: #F0FDF4;
+            color: #000000;
+        }
+
+        tr.issued {
+            background: #FFFBEB;
+            color: #92400E;
+        }
+
+        /* Chart */
+        .chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            height: 120px;
+            padding: 10px 6px 0;
+        }
+
+        .bar-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            color: #475569;
+        }
+
+        .bar {
+            width: 28px;
+            border-radius: 4px 4px 0 0;
+        }
+
+        /* Buttons */
+        .action-btn {
+            width: 100%;
+            border: none;
+            color: white;
+            font-weight: bold;
+            font-size: 13px;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+
+        .btn-issue {
+            background: #10B981;
+        }
+
+        .btn-return {
+            background: #F43F5E;
+        }
+
+        .btn-add {
+            background: #8B5CF6;
+        }
+
+        .btn-del {
+            background: #3B82F6;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            width: 340px;
+        }
+
+        .modal-content h3 {
+            margin-bottom: 12px;
+            color: #312E81;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 8px;
+            margin: 6px 0 12px;
+            border: 1px solid #CBD5E1;
+            border-radius: 4px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="topbar">
+        <div class="topbar-title">📚 LIBRARY MANAGEMENT SYSTEM</div>
+        <div class="search-box">
+            <span>🔍</span>
+            <input type="text" id="searchInput" placeholder="Search books, authors..." oninput="renderTable()">
+        </div>
+        <div class="admin-badge">
+            <div class="name">👤 Daiji Kalita</div>
+            <div class="role">Administrator | CS & AI Dept.</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="sidebar">
+            <button class="nav-btn active">🏠 Dashboard</button>
+            <button class="nav-btn">📚 Book Inventory</button>
+            <button class="nav-btn" onclick="openIssueModal()">🔄 Issue / Return</button>
+            <button class="nav-btn" onclick="alert('Total Registered Students: 320')">👥 Students & Members</button>
+            <button class="nav-btn" onclick="openAddModal()">➕ Add New Book</button>
+            <button class="nav-btn" onclick="alert('All reports are up to date!')">📊 Library Reports</button>
+            <button class="nav-btn" onclick="alert('Admin: Daiji Kalita')">⚙ Settings</button>
+            <div class="footer-badge">
+                <div class="py">Powered by Python & Web</div>
+                <div class="status">● Online & Connected</div>
+            </div>
+        </div>
+
+        <div class="main">
+            <h2>Dashboard</h2>
+            <div class="cards">
+                <div class="card card-blue">
+                    <div class="card-top"><span>Total Books</span><span>📘</span></div>
+                    <div class="card-val" id="statTotal">0</div>
+                    <div class="card-sub">In Library</div>
+                </div>
+                <div class="card card-green">
+                    <div class="card-top"><span>Available</span><span>✅</span></div>
+                    <div class="card-val" id="statAvail">0</div>
+                    <div class="card-sub">In Stock</div>
+                </div>
+                <div class="card card-amber">
+                    <div class="card-top"><span>Issued</span><span>📤</span></div>
+                    <div class="card-val" id="statIssued">0</div>
+                    <div class="card-sub">On Loan</div>
+                </div>
+                <div class="card card-pink">
+                    <div class="card-top"><span>Overdue</span><span>🔔</span></div>
+                    <div class="card-val">0</div>
+                    <div class="card-sub">Requires Return</div>
+                </div>
+            </div>
+
+            <div class="lower">
+                <div class="panel">
+                    <h3>CBSE AI & CS Book Catalog (Classes 9–12)</h3>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Title</th>
+                                <th>Author</th>
+                                <th>Category</th>
+                                <th>Status</th>
+                                <th>Shelf/Due</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookTable"></tbody>
+                    </table>
+                </div>
+
+                <div>
+                    <div class="panel" style="margin-bottom: 14px;">
+                        <h3>Weekly Book Circulation</h3>
+                        <div class="chart">
+                            <div class="bar-wrap">
+                                <div class="bar" style="height:55px;background:#38BDF8"></div>Mon
+                            </div>
+                            <div class="bar-wrap">
+                                <div class="bar" style="height:95px;background:#8B5CF6"></div>Tue
+                            </div>
+                            <div class="bar-wrap">
+                                <div class="bar" style="height:70px;background:#F59E0B"></div>Wed
+                            </div>
+                            <div class="bar-wrap">
+                                <div class="bar" style="height:45px;background:#10B981"></div>Thu
+                            </div>
+                            <div class="bar-wrap">
+                                <div class="bar" style="height:80px;background:#F43F5E"></div>Fri
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <h3>Quick Actions</h3>
+                        <button class="action-btn btn-issue" onclick="openIssueModal()">⚡ Issue Book</button>
+                        <button class="action-btn btn-return" onclick="returnBook()">↩ Return Book</button>
+                        <button class="action-btn btn-add" onclick="openAddModal()">➕ Add New Book</button>
+                        <button class="action-btn btn-del" onclick="deleteBook()">🗑 Delete Selected</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Book Modal -->
+    <div class="modal" id="addModal">
+        <div class="modal-content">
+            <h3>Add New Book</h3>
+            <input type="text" id="newTitle" placeholder="Book Title">
+            <input type="text" id="newAuthor" placeholder="Author Name">
+            <input type="text" id="newCategory" placeholder="Category (e.g., AI Class 10)">
+            <input type="text" id="newShelf" placeholder="Shelf (e.g., Shelf A-2)">
+            <div class="modal-actions">
+                <button onclick="closeModals()" style="padding:7px 14px;">Cancel</button>
+                <button onclick="saveBook()"
+                    style="padding:7px 14px;background:#8B5CF6;color:white;border:none;border-radius:4px;">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Issue Book Modal -->
+    <div class="modal" id="issueModal">
+        <div class="modal-content">
+            <h3>Issue Book</h3>
+            <p id="issueBookName" style="font-size:13px;margin-bottom:8px;font-weight:bold;"></p>
+            <input type="text" id="studentName" placeholder="Student Name">
+            <div class="modal-actions">
+                <button onclick="closeModals()" style="padding:7px 14px;">Cancel</button>
+                <button onclick="confirmIssue()"
+                    style="padding:7px 14px;background:#10B981;color:white;border:none;border-radius:4px;">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let books = [
+            { id: "B001", title: "Artificial Intelligence - Class 9 (Code 417)", author: "CBSE / NCERT", type: "AI (Class 9)", status: "Available", issued_to: "-", shelf: "Shelf A-1" },
+            { id: "B002", title: "Essentials of Artificial Intelligence - Class 9", author: "Preeti Arora", type: "AI (Class 9)", status: "Available", issued_to: "-", shelf: "Shelf A-1" },
+            { id: "B003", title: "Artificial Intelligence - Class 10 (Code 417)", author: "CBSE / NCERT", type: "AI (Class 10)", status: "Available", issued_to: "-", shelf: "Shelf A-2" },
+            { id: "B004", title: "Artificial Intelligence for Class 10", author: "Sumita Arora", type: "AI (Class 10)", status: "Issued", issued_to: "Riya Das", shelf: "Due: Jan 15" },
+            { id: "B005", title: "Computer Science with Python - Class 11 (Code 083)", author: "Sumita Arora", type: "CS (Class 11)", status: "Available", issued_to: "-", shelf: "Shelf B-1" },
+            { id: "B006", title: "Computer Science - Class 11 (Textbook)", author: "NCERT", type: "CS (Class 11)", status: "Available", issued_to: "-", shelf: "Shelf B-1" },
+            { id: "B007", title: "Artificial Intelligence - Class 11 (Code 843)", author: "CBSE / Preeti Arora", type: "AI (Class 11)", status: "Issued", issued_to: "Dhiya Kalita", shelf: "Due: Jan 22" },
+            { id: "B008", title: "Computer Science with Python - Class 12 (Code 083)", author: "Sumita Arora", type: "CS (Class 12)", status: "Available", issued_to: "-", shelf: "Shelf B-2" },
+            { id: "B009", title: "Computer Science - Class 12 (Textbook)", author: "NCERT", type: "CS (Class 12)", status: "Available", issued_to: "-", shelf: "Shelf B-2" },
+            { id: "B010", title: "Artificial Intelligence - Class 12 (Code 843)", author: "CBSE / Preeti Arora", type: "AI (Class 12)", status: "Available", issued_to: "-", shelf: "Shelf B-3" }
+        ];
+        let selectedId = null;
+
+        function renderTable() {
+            const q = document.getElementById("searchInput").value.toLowerCase();
+            const tbody = document.getElementById("bookTable");
+            tbody.innerHTML = "";
+            books.filter(b => b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q) || b.type.toLowerCase().includes(q))
+                .forEach(b => {
+                    const tr = document.createElement("tr");
+                    tr.className = (b.status === "Available" ? "available" : "issued") + (selectedId === b.id ? " selected" : "");
+                    tr.onclick = () => { selectedId = b.id; renderTable(); };
+                    const statusText = b.status === "Available" ? "Available" : `Issued: ${b.issued_to}`;
+                    tr.innerHTML = `<td>${b.id}</td><td>${b.title}</td><td>${b.author}</td><td>${b.type}</td><td>${statusText}</td><td>${b.shelf}</td>`;
+                    tbody.appendChild(tr);
+                });
+            document.getElementById("statTotal").innerText = books.length;
+            const avail = books.filter(b => b.status === "Available").length;
+            document.getElementById("statAvail").innerText = avail;
+            document.getElementById("statIssued").innerText = books.length - avail;
+        }
+
+        function closeModals() {
+            document.getElementById("addModal").style.display = "none";
+            document.getElementById("issueModal").style.display = "none";
+        }
+        function openAddModal() { document.getElementById("addModal").style.display = "flex"; }
+        function saveBook() {
+            const title = document.getElementById("newTitle").value.trim();
+            const author = document.getElementById("newAuthor").value.trim();
+            if (!title || !author) return alert("Please enter both Title and Author.");
+            books.push({
+                id: "B" + String(books.length + 1).padStart(3, "0"),
+                title, author,
+                type: document.getElementById("newCategory").value.trim() || "General",
+                status: "Available", issued_to: "-",
+                shelf: document.getElementById("newShelf").value.trim() || "Shelf A-2"
+            });
+            closeModals(); renderTable();
+        }
+        function openIssueModal() {
+            const book = books.find(b => b.id === selectedId);
+            if (!book) return alert("Please select a book from the table first.");
+            if (book.status !== "Available") return alert("This book is already issued.");
+            document.getElementById("issueBookName").innerText = "Issuing: " + book.title;
+            document.getElementById("issueModal").style.display = "flex";
+        }
+        function confirmIssue() {
+            const student = document.getElementById("studentName").value.trim();
+            if (!student) return alert("Please enter student name.");
+            const book = books.find(b => b.id === selectedId);
+            book.status = "Issued"; book.issued_to = student; book.shelf = "Due: 14 Days";
+            closeModals(); renderTable();
+        }
+        function returnBook() {
+            const book = books.find(b => b.id === selectedId);
+            if (!book) return alert("Please select a book to return.");
+            if (book.status === "Issued") {
+                book.status = "Available"; book.issued_to = "-"; book.shelf = "Shelf A-1";
+                renderTable();
+            } else alert("This book is already available.");
+        }
+        function deleteBook() {
+            if (!selectedId) return alert("Please select a book to delete.");
+            books = books.filter(b => b.id !== selectedId);
+            selectedId = null; renderTable();
+        }
+
+        renderTable();
+    </script>
+</body>
+
+</html>
